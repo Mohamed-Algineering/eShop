@@ -32,10 +32,22 @@ jobs:
           git remote add upstream https://github.com/dotnet/eShop.git
           git fetch --prune upstream main
 
+      - name: Capture local mirror baseline
+        id: baseline
+        run: echo "local_head=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
       - name: Merge upstream without overwriting local work
         run: |
           git checkout main
           git merge --no-edit upstream/main -m "chore: sync upstream dotnet/eShop"
+
+      - name: Preserve local workflow definitions
+        run: |
+          git restore --source="${{ steps.baseline.outputs.local_head }}" -- .github/workflows
+          if ! git diff --quiet -- .github/workflows; then
+            git add .github/workflows
+            git commit -m "chore: preserve mirror workflows after upstream sync"
+          fi
 
       - name: Push synchronized main
         run: git push origin HEAD:main
