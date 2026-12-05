@@ -1,8 +1,13 @@
 name: eShop Pull Request Validation - .NET MAUI
 
-# Pull requests run this via verify.yml, which gates on its result.
 on:
-  workflow_call:
+  pull_request:
+    branches:
+      - '**'
+    paths:
+      - 'src/ClientApp/**'
+      - 'tests/ClientApp.UnitTests/**'
+      - '.github/workflows/pr-validation-maui.yml'
   push:
     branches:
       - main
@@ -11,12 +16,9 @@ on:
       - 'tests/ClientApp.UnitTests/**'
       - '.github/workflows/pr-validation-maui.yml'
 
-permissions:
-  contents: read
-
-jobs:
-  maui:
-    runs-on: windows-latest
+jobs:  
+  test:
+    runs-on: windows-latest    
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Setup .NET (global.json)
